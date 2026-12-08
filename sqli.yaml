@@ -1,0 +1,22 @@
+rules:
+  - id: sqli-flask-concat
+    languages: [python]
+    message: >-
+      SQL 语句由字符串拼接而成，外部输入可能直达数据库（CWE-89）。
+    severity: ERROR
+    metadata:
+      cwe: "CWE-89: SQL Injection"
+      confidence: MEDIUM
+    mode: taint
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.args[...]
+      - pattern: request.form.get(...)
+      - pattern: request.form[...]
+      - pattern: request.values.get(...)
+    pattern-sinks:
+      - pattern: $CUR.execute(...)
+      - pattern: $CUR.executemany(...)
+    pattern-sanitizers:
+      - pattern: int(...)
+      - pattern: float(...)
